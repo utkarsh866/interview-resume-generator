@@ -169,9 +169,15 @@ async function generatePdfFromHtml(htmlContent) {
     try {
         const page = await browser.newPage();
 
+        // Use domcontentloaded instead of networkidle0 – faster and reliable for
+        // self-contained HTML with embedded CSS (no external network requests)
         await page.setContent(htmlContent, {
-            waitUntil: "networkidle0"
+            waitUntil: "domcontentloaded",
+            timeout: 30000
         });
+
+        // Give fonts a moment to settle before capturing PDF
+        await new Promise((resolve) => setTimeout(resolve, 300));
 
         const pdfBuffer = await page.pdf({
             format: "A4",
@@ -185,7 +191,6 @@ async function generatePdfFromHtml(htmlContent) {
                 right: "12mm"
             }
         });
-
         return pdfBuffer;
     } finally {
         await browser.close();
@@ -224,7 +229,7 @@ EMBED THE FOLLOWING CSS EXACTLY INSIDE <style> IN <head>:
 <style>
 @page {
     size: A4;
-    margin: 8mm 12mm 8mm 12mm;
+    margin: 8mm 12mm ;
 }
 * {
     box-sizing: border-box;
@@ -395,7 +400,16 @@ The response must be a JSON object with a single field "html" containing the ful
         }
     });
 
-    const jsonContent = JSON.parse(response.text);
+    let jsonContent;
+    try {
+        jsonContent = JSON.parse(response.text);
+    } catch (parseErr) {
+        throw new Error(`AI returned invalid JSON for resume HTML. Raw response: ${response.text?.slice(0, 200)}`);
+    }
+
+    if (!jsonContent?.html || typeof jsonContent.html !== "string") {
+        throw new Error("AI response missing 'html' field for resume generation.");
+    }
 
     const pdfBuffer = await generatePdfFromHtml(jsonContent.html);
 

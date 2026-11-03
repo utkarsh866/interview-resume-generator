@@ -76,7 +76,21 @@ const Interview = () => {
             await getResumePdf(interviewId)
         } catch (err) {
             console.error("Resume download error:", err)
-            setDownloadError("Failed to download resume. Please try again.")
+            let message = "Failed to download resume. Please try again."
+            if (err?.response?.data instanceof Blob) {
+                try {
+                    const text = await err.response.data.text()
+                    const parsed = JSON.parse(text)
+                    message = parsed.detail || parsed.message || message
+                } catch {
+                    // Blob was not JSON
+                }
+            } else if (err?.response?.data?.message) {
+                message = err.response.data.detail || err.response.data.message
+            } else if (err?.message) {
+                message = err.message
+            }
+            setDownloadError(message)
         } finally {
             setIsDownloading(false)
         }
@@ -85,7 +99,47 @@ const Interview = () => {
     if (loading) {
         return (
             <main className='loading-screen'>
-                <h1>Loading your interview plan...</h1>
+                <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    style={{ marginBottom: '1.25rem' }}>
+                    {/* Animated document */}
+                    <rect x="14" y="8" width="38" height="50" rx="4" fill="#1c2230" stroke="#2a3348" strokeWidth="1.5"/>
+                    <line x1="22" y1="22" x2="44" y2="22" stroke="#ff2d78" strokeWidth="2" strokeLinecap="round">
+                        <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite" begin="0s"/>
+                    </line>
+                    <line x1="22" y1="30" x2="44" y2="30" stroke="#7d8590" strokeWidth="1.5" strokeLinecap="round">
+                        <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite" begin="0.3s"/>
+                    </line>
+                    <line x1="22" y1="38" x2="36" y2="38" stroke="#7d8590" strokeWidth="1.5" strokeLinecap="round">
+                        <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite" begin="0.6s"/>
+                    </line>
+                    {/* Animated AI spark */}
+                    <circle cx="58" cy="54" r="14" fill="#161b22" stroke="#2a3348" strokeWidth="1.5"/>
+                    <path d="M55 54 L58 48 L61 54 L58 60 Z" fill="#ff2d78">
+                        <animateTransform attributeName="transform" type="rotate"
+                            from="0 58 54" to="360 58 54" dur="1.5s" repeatCount="indefinite"/>
+                    </path>
+                    <circle cx="58" cy="54" r="3" fill="#fff" opacity="0.9">
+                        <animate attributeName="r" values="3;4.5;3" dur="1.5s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+                <h1 style={{ fontSize: '1.25rem', color: '#e6edf3' }}>Generating your interview plan...</h1>
+                <p style={{ color: '#7d8590', marginTop: '0.5rem', fontSize: '0.875rem' }}>AI is analyzing your resume and job description</p>
+                {/* Three bouncing dots */}
+                <div style={{ display: 'flex', gap: '0.4rem', marginTop: '1rem' }}>
+                    {[0, 0.2, 0.4].map((delay, i) => (
+                        <span key={i} style={{
+                            width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ff2d78',
+                            display: 'inline-block',
+                            animation: `bounce 1s ${delay}s ease-in-out infinite`
+                        }}/>
+                    ))}
+                </div>
+                <style>{`
+                    @keyframes bounce {
+                        0%, 100% { transform: translateY(0); opacity: 0.4; }
+                        50% { transform: translateY(-8px); opacity: 1; }
+                    }
+                `}</style>
             </main>
         )
     }

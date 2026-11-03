@@ -133,23 +133,38 @@ async function generateResumePdfController(req, res) {
 
         const { resume, jobDescription, selfDescription } = interviewReport;
 
+        // Require at least one source of candidate data before generating PDF
+        if (!resume && !selfDescription) {
+            return res.status(400).json({
+                message: "No resume or self-description data found to generate a PDF."
+            });
+        }
+
         const pdfBuffer = await generateResumePdf({
-            resume,
-            jobDescription,
-            selfDescription
+            resume: resume || "",
+            jobDescription: jobDescription || "",
+            selfDescription: selfDescription || ""
         });
+
+        if (!pdfBuffer || pdfBuffer.length === 0) {
+            return res.status(500).json({
+                message: "PDF generation returned empty content. Please try again."
+            });
+        }
 
         res.set({
             "Content-Type": "application/pdf",
-            "Content-Disposition": `attachment; filename=resume_${interviewReportId}.pdf`
+            "Content-Disposition": `attachment; filename=resume_${interviewReportId}.pdf`,
+            "Content-Length": pdfBuffer.length
         });
 
         return res.send(pdfBuffer);
     } catch (error) {
-        console.error("Generate resume PDF error:", error);
+        console.error("Generate resume PDF error:", error?.message || error);
 
         return res.status(500).json({
-            message: "Failed to generate resume PDF."
+            message: "Failed to generate resume PDF.",
+            detail: process.env.NODE_ENV !== "production" ? error?.message : undefined
         });
     }
 }
