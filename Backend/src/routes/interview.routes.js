@@ -34,4 +34,11 @@ interviewRouter.post(
     interviewController.generateResumePdfController
 );
 
+// Delete a specific interview report
+interviewRouter.delete(
+    "/:interviewId",
+    authUser,
+    interviewController.deleteInterviewReportController
+);
+
 export default interviewRouter;

@@ -1,0 +1,34 @@
+.loading-screen {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #0d1117;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #e6edf3;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-align: center;
+    padding: 2rem;
+
+    &__gif {
+        width: 180px;
+        height: 180px;
+        object-fit: contain;
+        border-radius: 50%;
+        margin-bottom: 1.25rem;
+    }
+
+    &__title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #e6edf3;
+        margin: 0;
+    }
+
+    &__subtitle {
+        color: #7d8590;
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+    }
+}

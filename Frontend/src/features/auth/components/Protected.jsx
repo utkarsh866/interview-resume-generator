@@ -1,20 +1,25 @@
 import { useAuth } from "../hooks/useAuth";
-import { Navigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import React from 'react'
+import PinkLoader from "../../../components/PinkLoader.jsx";
+import LoadingScreen from "../../interview/components/LoadingScreen.jsx";
 
 const Protected = ({children}) => {
-    const { loading,user } = useAuth()
+    const { loading, user } = useAuth();
+    const location = useLocation();
 
-
-    if(loading){
-        return (<main><h1>Loading...</h1></main>)
+    if (loading) {
+        if (location.pathname.startsWith("/interview/")) {
+            return <LoadingScreen title="Loading..." subtitle="" />;
+        }
+        return <PinkLoader />;
     }
 
-    if(!user){
-        return <Navigate to={'/login'} replace />
+    if (!user) {
+        return <Navigate to={'/login'} replace />;
     }
-    
-    return children
+
+    return children;
 }
 
 export default Protected

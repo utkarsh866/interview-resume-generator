@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import '../style/interview.scss'
 import { useInterview } from '../hooks/useInterview.js'
 import { useParams, useNavigate } from 'react-router'
+import LoadingScreen from '../components/LoadingScreen.jsx'
 
 const NAV_ITEMS = [
     { id: 'technical', label: 'Technical Questions', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>) },
@@ -59,7 +60,9 @@ const Interview = () => {
     const [ activeNav, setActiveNav ] = useState('technical')
     const [ isDownloading, setIsDownloading ] = useState(false)
     const [ downloadError, setDownloadError ] = useState("")
-    const { report, getReportById, loading, getResumePdf } = useInterview()
+    const [ confirmDelete, setConfirmDelete ] = useState(false)
+    const [ isDeleting, setIsDeleting ] = useState(false)
+    const { report, getReportById, loading, getResumePdf, deleteReport } = useInterview()
     const { interviewId } = useParams()
     const navigate = useNavigate()
 
@@ -96,52 +99,22 @@ const Interview = () => {
         }
     }
 
+    const handleDeleteStrategy = async () => {
+        setIsDeleting(true)
+        setDownloadError("")
+        try {
+            await deleteReport(interviewId)
+            navigate('/')
+        } catch (err) {
+            console.error("Delete strategy error:", err)
+            setDownloadError(err?.response?.data?.message || "Failed to delete strategy. Please try again.")
+            setIsDeleting(false)
+            setConfirmDelete(false)
+        }
+    }
+
     if (loading) {
-        return (
-            <main className='loading-screen'>
-                <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"
-                    style={{ marginBottom: '1.25rem' }}>
-                    {/* Animated document */}
-                    <rect x="14" y="8" width="38" height="50" rx="4" fill="#1c2230" stroke="#2a3348" strokeWidth="1.5"/>
-                    <line x1="22" y1="22" x2="44" y2="22" stroke="#ff2d78" strokeWidth="2" strokeLinecap="round">
-                        <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite" begin="0s"/>
-                    </line>
-                    <line x1="22" y1="30" x2="44" y2="30" stroke="#7d8590" strokeWidth="1.5" strokeLinecap="round">
-                        <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite" begin="0.3s"/>
-                    </line>
-                    <line x1="22" y1="38" x2="36" y2="38" stroke="#7d8590" strokeWidth="1.5" strokeLinecap="round">
-                        <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite" begin="0.6s"/>
-                    </line>
-                    {/* Animated AI spark */}
-                    <circle cx="58" cy="54" r="14" fill="#161b22" stroke="#2a3348" strokeWidth="1.5"/>
-                    <path d="M55 54 L58 48 L61 54 L58 60 Z" fill="#ff2d78">
-                        <animateTransform attributeName="transform" type="rotate"
-                            from="0 58 54" to="360 58 54" dur="1.5s" repeatCount="indefinite"/>
-                    </path>
-                    <circle cx="58" cy="54" r="3" fill="#fff" opacity="0.9">
-                        <animate attributeName="r" values="3;4.5;3" dur="1.5s" repeatCount="indefinite"/>
-                    </circle>
-                </svg>
-                <h1 style={{ fontSize: '1.25rem', color: '#e6edf3' }}>Generating your interview plan...</h1>
-                <p style={{ color: '#7d8590', marginTop: '0.5rem', fontSize: '0.875rem' }}>AI is analyzing your resume and job description</p>
-                {/* Three bouncing dots */}
-                <div style={{ display: 'flex', gap: '0.4rem', marginTop: '1rem' }}>
-                    {[0, 0.2, 0.4].map((delay, i) => (
-                        <span key={i} style={{
-                            width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ff2d78',
-                            display: 'inline-block',
-                            animation: `bounce 1s ${delay}s ease-in-out infinite`
-                        }}/>
-                    ))}
-                </div>
-                <style>{`
-                    @keyframes bounce {
-                        0%, 100% { transform: translateY(0); opacity: 0.4; }
-                        50% { transform: translateY(-8px); opacity: 1; }
-                    }
-                `}</style>
-            </main>
-        )
+        return <LoadingScreen title="Loading..." subtitle="" />
     }
 
     if (!report) {
@@ -205,6 +178,41 @@ const Interview = () => {
                             <svg height={"0.8rem"} style={{ marginRight: "0.8rem" }} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M10.6144 17.7956 11.492 15.7854C12.2731 13.9966 13.6789 12.5726 15.4325 11.7942L17.8482 10.7219C18.6162 10.381 18.6162 9.26368 17.8482 8.92277L15.5079 7.88394C13.7092 7.08552 12.2782 5.60881 11.5105 3.75894L10.6215 1.61673C10.2916.821765 9.19319.821767 8.8633 1.61673L7.97427 3.75892C7.20657 5.60881 5.77553 7.08552 3.97685 7.88394L1.63658 8.92277C.868537 9.26368.868536 10.381 1.63658 10.7219L4.0523 11.7942C5.80589 12.5726 7.21171 13.9966 7.99275 15.7854L8.8704 17.7956C9.20776 18.5682 10.277 18.5682 10.6144 17.7956ZM19.4014 22.6899 19.6482 22.1242C20.0882 21.1156 20.8807 20.3125 21.8695 19.8732L22.6299 19.5353C23.0412 19.3526 23.0412 18.7549 22.6299 18.5722L21.9121 18.2532C20.8978 17.8026 20.0911 16.9698 19.6586 15.9269L19.4052 15.3156C19.2285 14.8896 18.6395 14.8896 18.4628 15.3156L18.2094 15.9269C17.777 16.9698 16.9703 17.8026 15.956 18.2532L15.2381 18.5722C14.8269 18.7549 14.8269 19.3526 15.2381 19.5353L15.9985 19.8732C16.9874 20.3125 17.7798 21.1156 18.2198 22.1242L18.4667 22.6899C18.6473 23.104 19.2207 23.104 19.4014 22.6899Z"></path></svg>
                             {isDownloading ? 'Downloading...' : 'Download Resume'}
                         </button>
+
+                        {confirmDelete ? (
+                            <div className='delete-confirm-group'>
+                                <button
+                                    type='button'
+                                    onClick={handleDeleteStrategy}
+                                    disabled={isDeleting}
+                                    className='delete-confirm-btn'
+                                >
+                                    {isDeleting ? 'Deleting...' : 'Confirm'}
+                                </button>
+                                <button
+                                    type='button'
+                                    onClick={() => setConfirmDelete(false)}
+                                    disabled={isDeleting}
+                                    className='delete-cancel-btn'
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        ) : (
+                            <button
+                                type='button'
+                                onClick={() => setConfirmDelete(true)}
+                                className='delete-strategy-btn'
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                    <path d="M10 11v6" />
+                                    <path d="M14 11v6" />
+                                </svg>
+                                Delete Strategy
+                            </button>
+                        )}
                     </div>
                 </nav>
 

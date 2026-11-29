@@ -2,7 +2,8 @@ import {
     getAllInterviewReports,
     generateInterviewReport,
     getInterviewReportById,
-    generateResumePdf
+    generateResumePdf,
+    deleteInterviewReport
 } from "../services/interview.api";
 import { useContext, useCallback } from "react";
 import { InterviewContext } from "../interview.context";
@@ -48,7 +49,6 @@ export const useInterview = () => {
     }, [setLoading, setReport]);
 
     const getReports = useCallback(async () => {
-        setLoading(true);
         try {
             const response = await getAllInterviewReports();
             const interviewReports = response?.interviewReports || [];
@@ -58,10 +58,8 @@ export const useInterview = () => {
             console.error("Error fetching all reports:", error);
             setReports([]);
             return [];
-        } finally {
-            setLoading(false);
         }
-    }, [setLoading, setReports]);
+    }, [setReports]);
 
     const getResumePdf = useCallback(async (interviewReportId) => {
         const response = await generateResumePdf({ interviewReportId });
@@ -75,6 +73,14 @@ export const useInterview = () => {
         window.URL.revokeObjectURL(url);
     }, []);
 
+    const deleteReport = useCallback(async (interviewId) => {
+        if (!interviewId) return false;
+        await deleteInterviewReport(interviewId);
+        setReports((prev) => prev.filter((item) => item._id !== interviewId));
+        setReport((prev) => (prev?._id === interviewId ? null : prev));
+        return true;
+    }, [setReports, setReport]);
+
     return {
         loading,
         report,
@@ -82,6 +88,7 @@ export const useInterview = () => {
         generateReport,
         getReportById,
         getReports,
-        getResumePdf
+        getResumePdf,
+        deleteReport
     };
 };

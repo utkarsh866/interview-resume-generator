@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
+import PinkLoader from "../../../components/PinkLoader.jsx";
 
 const PASSWORD_RULES = [
     { test: (p) => p.length >= 8,           label: "At least 8 characters" },
@@ -68,25 +69,7 @@ const Register = () => {
     };
 
     if (loading) {
-        return (
-            <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
-                <div style={{ display: 'flex', gap: '0.4rem' }}>
-                    {[0, 0.2, 0.4].map((delay, i) => (
-                        <span key={i} style={{
-                            width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#ff2d78',
-                            display: 'inline-block',
-                            animation: `bounce 1s ${delay}s ease-in-out infinite`
-                        }}/>
-                    ))}
-                </div>
-                <style>{`
-                    @keyframes bounce {
-                        0%, 100% { transform: translateY(0); opacity: 0.4; }
-                        50% { transform: translateY(-8px); opacity: 1; }
-                    }
-                `}</style>
-            </main>
-        );
+        return <PinkLoader />;
     }
 
     return (

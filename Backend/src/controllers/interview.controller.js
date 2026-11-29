@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { PDFParse } from "pdf-parse";
 import {
     generateInterviewReport,
@@ -169,9 +170,44 @@ async function generateResumePdfController(req, res) {
     }
 }
 
+async function deleteInterviewReportController(req, res) {
+    try {
+        const { interviewId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(interviewId)) {
+            return res.status(400).json({
+                message: "Invalid interview report ID."
+            });
+        }
+
+        const deletedReport = await interviewReportModel.findOneAndDelete({
+            _id: interviewId,
+            user: req.user.id
+        });
+
+        if (!deletedReport) {
+            return res.status(404).json({
+                message: "Interview report not found."
+            });
+        }
+
+        return res.status(200).json({
+            message: "Interview strategy deleted successfully.",
+            interviewId
+        });
+    } catch (error) {
+        console.error("Delete interview report error:", error?.message || error);
+
+        return res.status(500).json({
+            message: "Failed to delete interview strategy."
+        });
+    }
+}
+
 export default {
     generateInterViewReportController,
     getInterviewReportByIdController,
     getAllInterviewReportsController,
-    generateResumePdfController
+    generateResumePdfController,
+    deleteInterviewReportController
 };

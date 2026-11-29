@@ -480,17 +480,64 @@ $severity-low: #3fb950;
     }
 }
 
-// ── Loading Screen ────────────────────────────────────────────────────────────
-.loading-screen {
-    width: 100%;
-    min-height: 100vh;
-    background-color: $bg-page;
+// ── Delete Strategy Buttons (Interview Sidebar) ───────────────────────────────
+.delete-strategy-btn {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: $text-primary;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    background-color: transparent;
+    border: 1px solid rgba($severity-high, 0.35);
+    border-radius: 0.5rem;
+    color: $severity-high;
     font-family: $font-stack;
-    text-align: center;
-    padding: 2rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+
+    &:hover {
+        background-color: rgba($severity-high, 0.1);
+        border-color: $severity-high;
+    }
+}
+
+.delete-confirm-group {
+    display: flex;
+    gap: 0.4rem;
+    width: 100%;
+}
+
+.delete-confirm-btn,
+.delete-cancel-btn {
+    flex: 1;
+    padding: 0.55rem 0.5rem;
+    border-radius: 0.45rem;
+    font-family: $font-stack;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-confirm-btn {
+    background-color: $severity-high;
+    border: 1px solid $severity-high;
+    color: #fff;
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+.delete-cancel-btn {
+    background-color: transparent;
+    border: 1px solid $border-color;
+    color: $text-muted;
+
+    &:hover {
+        color: $text-primary;
+    }
 }
